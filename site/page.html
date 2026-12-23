@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="{{theme}}" data-root="{{root}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{title}}</title>
+<meta name="theme-color" content="{{ground}}">
+<meta name="robots" content="noindex">
+<link rel="icon" href="{{root}}img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="{{root}}fonts/Jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{root}}img/wiq-logo-ivory.svg" as="image">
+<link rel="preload" href="{{root}}fonts/Inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{root}}fonts/fonts.css">
+<link rel="stylesheet" href="{{root}}css/form.css">
+</head>
+<body>
+<!-- the five faces, cut into the buttons and shown small beside an answered question -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="f1" viewBox="0 0 48 48"><path d="M13.500 36.800c4-9.400 17-9.400 21 0"/><path class="e" d="M16 19h.01M32 19h.01"/></symbol>
+  <symbol id="f2" viewBox="0 0 48 48"><path d="M15.500 34.200c3.800-3.800 13.200-3.800 17 0"/><path class="e" d="M16 19h.01M32 19h.01"/></symbol>
+  <symbol id="f3" viewBox="0 0 48 48"><path d="M15 32.500h18"/><path class="e" d="M16 19h.01M32 19h.01"/></symbol>
+  <symbol id="f4" viewBox="0 0 48 48"><path d="M13 28.500c4.200 9 17.800 9 22 0"/><path class="e" d="M16 18.500h.01M32 18.500h.01"/></symbol>
+  <symbol id="f5" viewBox="0 0 48 48"><path d="M11 19.500c1.700-5 8.300-5 10 0M27 19.500c1.700-5 8.300-5 10 0"/><path class="s" d="M12.500 27h23a11.500 11.500 0 0 1-23 0z"/></symbol>
+  <symbol id="done" viewBox="0 0 24 24"><path style="stroke-width:1.7" d="M6.500 12.500l3.700 3.700 7.300-8"/></symbol>
+  <symbol id="go" viewBox="0 0 16 16"><path style="stroke-width:1.6" d="M2.500 8h11M9.200 3.700L13.500 8l-4.300 4.300"/></symbol>
+  <symbol id="to" viewBox="0 0 16 16"><path style="stroke-width:1.6" d="M13.500 8h-11M6.800 3.700L2.500 8l4.300 4.300"/></symbol>
+</svg>
+
+<main class="room" id="room" aria-label="WIQ feedback">
+  <canvas class="wall" id="wall" aria-hidden="true"></canvas>
+  <form class="deck" id="deck" novalidate aria-label="Feedback"></form>
+</main>
+<noscript><p style="position:relative;padding:40px;color:#FCF8EC">Please turn on JavaScript to give your feedback.</p></noscript>
+<script type="application/json" id="event">{{event}}</script>
+<script type="module" src="{{root}}js/form.js"></script>
+</body>
+</html>

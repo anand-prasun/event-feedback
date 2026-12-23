@@ -1,0 +1,19 @@
+{
+  "home": "inauguration",
+  "events": [
+    {
+      "link": "inauguration",
+      "name": "WIQCapital inauguration",
+      "colour": "green",
+      "showPage": "https://wiq-feedback.vercel.app/"
+    }
+  ],
+  "questions": [
+    { "type": "rating", "required": true, "short": "Overall experience", "text": "How was your overall experience at the {event}?" },
+    { "type": "rating", "required": true, "short": "Hospitality and arrangements", "text": "How would you rate the hospitality and arrangements?" },
+    { "type": "rating", "required": true, "short": "Venue and ambience", "text": "How was the venue and overall ambience?" },
+    { "type": "short", "required": true, "short": "Favourite part", "text": "What was your favourite part of the gathering?" },
+    { "type": "yesno", "required": true, "short": "What we could do better", "text": "Is there anything we could have done better?" },
+    { "type": "paragraph", "required": false, "short": "Other thoughts", "text": "Any other thoughts you'd like to share?" }
+  ]
+}

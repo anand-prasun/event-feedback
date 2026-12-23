@@ -1,0 +1,6 @@
+Jost, Inter and Source Sans 3 are free fonts under the SIL Open Font License 1.1 (https://openfontlicense.org).
+They may be used, hosted and shared with the website; they may not be sold on their own.
+
+Jost: https://fonts.google.com/specimen/Jost
+Inter: https://fonts.google.com/specimen/Inter
+Source Sans 3: https://fonts.google.com/specimen/Source+Sans+3

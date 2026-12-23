@@ -1,0 +1,793 @@
+/* WIQ feedback form. Type, curves, fields and the engraved ivory button are the website's own (css/v6.css, css/move.css).
+   The wall behind is drawn by js/wall.js; without WebGL a plain ground stands in. Three rooms: maroon, blue, green. */
+:root {
+  --beige: #fcf8ec;
+  --f-head: 'Jost', system-ui, sans-serif;
+  --f-body: 'Inter', system-ui, sans-serif;
+  --ease: cubic-bezier(0.22, 0.61, 0.2, 1);
+  --sx: cubic-bezier(0.65, 0, 0.35, 1);
+  --roll: cubic-bezier(0.5, 0.05, 0.12, 1);
+  --ink: #3d0016;
+  --cut: #140004;
+  --floor: #33000d;
+  --soft: rgba(253, 246, 238, 0.8);
+  --mark: #f6cdbb;
+  --well: rgba(42, 2, 9, 0.46);
+  --ground: #1c0306;
+  --room: linear-gradient(152deg, #1c0306, #2c050c 38%, #4a0a17 60%, #180205 92%);
+  --card:
+    radial-gradient(70% 85% at 80% 0%, rgba(168, 54, 74, 0.4), rgba(168, 54, 74, 0)),
+    linear-gradient(180deg, #6b142a, #550b18 50%, #3a000c);
+  --pill: linear-gradient(180deg, rgba(58, 5, 18, 0.82), rgba(38, 2, 11, 0.86));
+  --hair: 255, 220, 220;
+  --tint: 255, 112, 138;
+}
+[data-theme='blue'] {
+  --ink: #19283e;
+  --cut: #040a14;
+  --floor: #0d192b;
+  --soft: rgba(243, 247, 253, 0.8);
+  --mark: #c3d6f0;
+  --well: rgba(4, 11, 24, 0.5);
+  --ground: #0a121f;
+  --room: linear-gradient(152deg, #0a121f, #101c2e 38%, #1f3350 60%, #080f1a 92%);
+  --card:
+    radial-gradient(70% 85% at 80% 0%, rgba(92, 132, 190, 0.36), rgba(92, 132, 190, 0)),
+    linear-gradient(180deg, #2a4162, #1d2f4a 50%, #111d30);
+  --pill: linear-gradient(180deg, rgba(22, 36, 58, 0.84), rgba(12, 21, 36, 0.88));
+  --hair: 214, 230, 255;
+  --tint: 128, 176, 246;
+}
+/* on paper the ink stays the brand maroon in the green room: green is for rooms, never for words */
+[data-theme='green'] {
+  --ink: #3d0016;
+  --cut: #020c08;
+  --floor: #0a211a;
+  --soft: rgba(244, 251, 247, 0.8);
+  --mark: #cbe6d9;
+  --well: rgba(3, 18, 14, 0.46);
+  --ground: #0a1a16;
+  --room: linear-gradient(152deg, #0a1a16, #10261f 38%, #1c4338 60%, #07130f 92%);
+  --card:
+    radial-gradient(70% 85% at 80% 0%, rgba(96, 164, 138, 0.34), rgba(96, 164, 138, 0)),
+    linear-gradient(180deg, #21503f, #173a30 50%, #0c231d);
+  --pill: linear-gradient(180deg, rgba(16, 42, 35, 0.84), rgba(8, 25, 20, 0.88));
+  --hair: 214, 244, 230;
+  --tint: 124, 216, 178;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  background: var(--ground);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  min-height: 100dvh;
+  color: var(--beige);
+  font: 400 16px/1.6 var(--f-body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+symbol path {
+  stroke-width: var(--sw, 3.8);
+}
+symbol .e {
+  stroke-width: var(--se, 5.8);
+}
+symbol .s {
+  fill: currentColor;
+}
+[hidden] {
+  display: none !important;
+}
+
+.room {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--room);
+}
+.wall {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.is-lit .wall {
+  opacity: 1;
+}
+
+/* ---------- the drum of questions: one lies open, the others wait as pills above and below it, turned away a little.
+   js/form.js says where each belongs; it rolls there */
+.deck {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  --pad: 40px;
+  --top: 42px;
+  --t: clamp(30px, 2.7vw, 39px);
+  perspective: 1300px;
+  perspective-origin: 50% 50%;
+}
+.q {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--w);
+  height: var(--h);
+  border-radius: 28px;
+  overflow: hidden;
+  opacity: var(--o);
+  transform: translate3d(var(--x), var(--y), var(--z)) rotateX(var(--rx));
+  background: var(--pill);
+  box-shadow:
+    inset 0 0 0 1px rgba(var(--hair), 0.13),
+    0 14px 30px -14px rgba(0, 0, 0, 0.5);
+}
+.deck.is-set .q {
+  transition:
+    transform 0.85s var(--roll),
+    width 0.85s var(--roll),
+    height 0.85s var(--roll),
+    opacity 0.6s var(--sx),
+    box-shadow 0.6s var(--sx);
+}
+.q::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  background: var(--card);
+  box-shadow:
+    inset 0 1px 1px rgba(var(--hair), 0.28),
+    inset 0 0 0 1px rgba(var(--hair), 0.12);
+}
+.deck.is-set .q::before {
+  transition: opacity 0.6s var(--sx);
+}
+.q.is-on::before {
+  opacity: 1;
+}
+.q.is-on {
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.7);
+}
+
+.q-pill {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 0 18px 0 26px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  font: 400 16px/1.2 var(--f-body);
+  color: var(--soft);
+  white-space: nowrap;
+  transition:
+    opacity 0.3s var(--sx) 0.35s,
+    color 0.3s;
+}
+.q-pill:hover {
+  color: var(--beige);
+}
+.q-pill:focus-visible {
+  outline: 2px solid var(--beige);
+  outline-offset: -5px;
+}
+.q.is-on .q-pill {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s linear;
+}
+.q-ans {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--mark);
+}
+.q-ans svg {
+  width: 27px;
+  height: 27px;
+}
+
+.q-body {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: var(--dw);
+  margin-left: calc(var(--dw) / -2);
+  padding: var(--top) var(--pad) 36px;
+  opacity: 0;
+  transition: opacity 0.2s linear;
+}
+.q.is-on .q-body {
+  opacity: 1;
+  transition: opacity 0.5s var(--sx) 0.3s;
+}
+.deck:not(.is-set) :is(.q-pill, .q-body) {
+  transition: none !important;
+}
+.q fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.q legend {
+  padding: 0;
+}
+.q-title {
+  display: block;
+  font: 400 var(--t)/1.12 var(--f-head);
+  letter-spacing: -0.026em;
+  color: var(--beige);
+  text-wrap: balance;
+  outline: 0;
+}
+.q-title i {
+  font: 400 16px/1 var(--f-body);
+  letter-spacing: 0;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+/* the logo stands at the card's top right: its right edge on the card's margin, its letters exactly as tall as the headline's capitals and on the
+   same line (Jost: capitals reach from .2075 to .9075 of a line this high; the logo's own letters fill .899 of its height). The headline keeps clear of it */
+.q-logo {
+  --w: calc(var(--t) * 2.243);
+  position: absolute;
+  right: var(--pad);
+  top: calc(var(--top) + var(--t) * 0.174);
+  width: var(--w);
+  height: auto;
+  pointer-events: none;
+}
+.q .q-title {
+  padding-right: calc(var(--t) * 2.243 + 22px);
+}
+
+/* ---------- the buttons: warm ivory in a hollow pressed into the card, its words in the room's ink */
+.btn {
+  background: linear-gradient(180deg, #efe3cc, #fbf3e2);
+  box-shadow:
+    inset 3px 3px 7px rgba(110, 72, 40, 0.46),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.85),
+    0 1px 0 rgba(255, 236, 232, 0.3),
+    0 -1px 0 rgba(8, 0, 4, 0.45);
+  transition:
+    box-shadow 0.28s var(--ease),
+    background 0.28s var(--ease),
+    opacity 0.3s linear,
+    transform 0.28s var(--ease);
+}
+.btn:hover {
+  background: linear-gradient(180deg, #f6ecd8, #fffaee);
+}
+.btn:active {
+  box-shadow:
+    inset 6px 7px 15px rgba(96, 58, 30, 0.68),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.8),
+    0 1px 0 rgba(255, 236, 232, 0.3),
+    0 -1px 0 rgba(8, 0, 4, 0.45);
+}
+
+.rates {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  margin-top: 34px;
+}
+.rate {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  cursor: pointer;
+  font: 500 16px/1 var(--f-body);
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+.rate input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+/* the faces are engraved in the card itself: a hollow in the card's own colour, no paper in it, and the face cut deeper still */
+.face {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(var(--tint), 0.07), rgba(var(--tint), 0.19));
+  transition:
+    background 0.28s var(--ease),
+    box-shadow 0.28s var(--ease),
+    opacity 0.3s linear;
+  box-shadow:
+    inset 3px 4px 9px rgba(0, 0, 0, 0.46),
+    inset -2px -2px 5px rgba(var(--hair), 0.16),
+    0 1px 0 rgba(var(--hair), 0.26),
+    0 -1px 0 rgba(0, 0, 0, 0.4);
+}
+.face svg {
+  position: absolute;
+  inset: 3%;
+  width: 94%;
+  height: 94%;
+  overflow: visible;
+  transition: transform 0.28s var(--ease);
+}
+/* one cut: the light its lower edge catches, the dark of its upper wall, and its floor a shade lighter, set a little lower */
+.face g {
+  transition:
+    color 0.28s var(--ease),
+    opacity 0.28s var(--ease);
+  --sw: 4.2;
+  --se: 6.4;
+}
+.face .lip {
+  color: rgb(var(--hair));
+  opacity: 0.5;
+  transform: translateY(1.2px);
+}
+.face .cut {
+  color: var(--cut);
+}
+.face .bed {
+  color: var(--floor);
+  transform: translateY(0.7px);
+  --sw: 2.7;
+  --se: 4.8;
+}
+.rate:hover .face {
+  background: linear-gradient(180deg, rgba(var(--tint), 0.13), rgba(var(--tint), 0.28));
+}
+.rate:hover .lip {
+  opacity: 0.72;
+}
+.rate:active .face svg {
+  transform: translateY(1.5px) scale(0.97);
+}
+.rate:hover,
+.rate:has(:checked) {
+  color: var(--beige);
+}
+/* chosen: the hollow is pressed deeper and the cut fills with ivory */
+.rate:active .face,
+.rate:has(:checked) .face {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.06));
+  box-shadow:
+    inset 4px 6px 13px rgba(0, 0, 0, 0.6),
+    inset -2px -2px 5px rgba(var(--hair), 0.2),
+    inset 0 0 0 1px rgba(var(--hair), 0.22),
+    0 1px 0 rgba(var(--hair), 0.34),
+    0 -1px 0 rgba(0, 0, 0, 0.4);
+}
+.rate:has(:checked) .lip {
+  opacity: 0.3;
+}
+.rate:has(:checked) .bed {
+  color: #fcf4e4;
+  --sw: 3.4;
+  --se: 5.6;
+}
+.rates:has(:checked) .rate:not(:has(:checked)) .face {
+  opacity: 0.68;
+}
+.rates:has(:checked) .rate:not(:has(:checked)):hover .face {
+  opacity: 0.9;
+}
+.rate:has(:focus-visible) .face {
+  outline: 2px solid var(--beige);
+  outline-offset: 4px;
+}
+
+/* Yes and No: engraved in the card like the faces. Yes opens the box below them */
+.yesno {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 30px;
+}
+.pick {
+  position: relative;
+  display: block;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+.pick input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.pick span {
+  display: grid;
+  place-items: center;
+  height: 60px;
+  border-radius: 999px;
+  font: 500 18px/1 var(--f-body);
+  color: var(--beige);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.55);
+  background: linear-gradient(180deg, rgba(var(--tint), 0.07), rgba(var(--tint), 0.19));
+  transition:
+    background 0.28s var(--ease),
+    box-shadow 0.28s var(--ease),
+    opacity 0.3s linear;
+  box-shadow:
+    inset 3px 4px 9px rgba(0, 0, 0, 0.46),
+    inset -2px -2px 5px rgba(var(--hair), 0.16),
+    0 1px 0 rgba(var(--hair), 0.26),
+    0 -1px 0 rgba(0, 0, 0, 0.4);
+}
+.pick:hover span {
+  background: linear-gradient(180deg, rgba(var(--tint), 0.13), rgba(var(--tint), 0.28));
+}
+.pick:active span,
+.pick:has(:checked) span {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.08));
+  box-shadow:
+    inset 4px 6px 13px rgba(0, 0, 0, 0.6),
+    inset -2px -2px 5px rgba(var(--hair), 0.2),
+    inset 0 0 0 1.5px rgba(var(--hair), 0.55),
+    0 1px 0 rgba(var(--hair), 0.34),
+    0 -1px 0 rgba(0, 0, 0, 0.4);
+}
+.yesno:has(:checked) .pick:not(:has(:checked)) span {
+  opacity: 0.68;
+}
+.pick:has(:focus-visible) span {
+  outline: 2px solid var(--beige);
+  outline-offset: 4px;
+}
+.more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-inline: -8px;
+  overflow: hidden;
+}
+.more-in {
+  align-self: start;
+  min-height: 0;
+  padding: 0 8px 6px;
+}
+.more .field {
+  margin-top: 20px;
+}
+.deck.is-set .more {
+  transition:
+    grid-template-rows 0.6s var(--roll),
+    opacity 0.4s var(--sx);
+}
+.is-open .more {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.is-yesno .btn {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.3s var(--sx),
+    visibility 0s 0.3s,
+    box-shadow 0.28s var(--ease),
+    background 0.28s var(--ease);
+}
+.is-yesno.is-open .btn {
+  visibility: visible;
+  opacity: 1;
+  transition:
+    opacity 0.4s var(--sx) 0.2s,
+    visibility 0s,
+    box-shadow 0.28s var(--ease),
+    background 0.28s var(--ease);
+}
+
+/* a field pressed into glass: the website's one input style */
+.field {
+  display: block;
+  width: 100%;
+  height: 60px;
+  margin-top: 30px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 30px;
+  font-size: 17px;
+  color: var(--beige);
+  caret-color: var(--beige);
+  background: var(--well);
+  -webkit-appearance: none;
+  appearance: none;
+  outline: 0;
+  resize: none;
+  transition: box-shadow 0.3s var(--ease);
+  box-shadow:
+    inset 0 2px 7px rgba(0, 0, 0, 0.46),
+    inset 0 0 0 1px rgba(255, 250, 246, 0.1),
+    0 1px 0 rgba(255, 250, 246, 0.14);
+}
+textarea.field {
+  height: 150px;
+  padding: 18px 26px;
+  border-radius: 26px;
+  line-height: 1.55;
+}
+.field:hover {
+  box-shadow:
+    inset 0 2px 7px rgba(0, 0, 0, 0.46),
+    inset 0 0 0 1px rgba(255, 250, 246, 0.22),
+    0 1px 0 rgba(255, 250, 246, 0.14);
+}
+.field:focus {
+  box-shadow:
+    inset 0 2px 7px rgba(0, 0, 0, 0.46),
+    inset 0 0 0 1.5px rgba(255, 246, 238, 0.78),
+    0 0 0 4px rgba(255, 246, 238, 0.1);
+}
+
+.q-note {
+  min-height: 21px;
+  margin: 12px 0 0;
+  font: 400 15px/1.4 var(--f-body);
+  color: var(--mark);
+}
+.q-foot {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 54px;
+  margin-top: 10px;
+}
+.is-rating .q-foot {
+  min-height: 40px;
+  margin-top: 26px;
+}
+.is-rating .q-note {
+  min-height: 0;
+  margin: 0;
+  text-align: right;
+}
+.q-count {
+  margin-right: auto;
+  white-space: nowrap;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.q-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 0 -10px;
+  padding: 12px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  cursor: pointer;
+  font: 500 15px/1 var(--f-body);
+  color: var(--soft);
+  transition: color 0.3s;
+}
+.q-back svg {
+  width: 15px;
+  height: 15px;
+}
+.q-back:hover {
+  color: var(--beige);
+}
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 54px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  font: 500 16px/1 var(--f-body);
+  white-space: nowrap;
+  color: var(--ink);
+}
+.btn svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.5s var(--ease);
+}
+.btn:hover svg {
+  transform: translateX(4px);
+}
+.btn[aria-disabled='true'] {
+  opacity: 0.7;
+  cursor: default;
+}
+.btn:focus-visible,
+.q-back:focus-visible {
+  outline: 2px solid var(--beige);
+  outline-offset: 3px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* sent: the drum rolls on to one last card, and it says thank you */
+.th-body {
+  --top: 54px;
+  --h: clamp(46px, 5vw, 72px);
+  padding: var(--top) var(--pad) 46px;
+}
+.th-body .q-logo {
+  top: calc(var(--top) + var(--h) * 0.1475 - var(--t) * 0.034);
+}
+.th-body h1 {
+  font: 400 var(--h)/1 var(--f-head);
+  letter-spacing: -0.034em;
+  outline: 0;
+}
+.th-lead {
+  margin-top: 18px;
+  font: 400 clamp(20px, 1.8vw, 25px)/1.3 var(--f-head);
+  letter-spacing: -0.012em;
+}
+.th-sign {
+  margin-top: 38px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 246, 240, 0.22);
+  font-size: 15px;
+  color: var(--soft);
+}
+.th-sign b {
+  font-weight: 500;
+  color: var(--beige);
+}
+
+@media (min-width: 861px) and (max-height: 740px) {
+  .deck {
+    --top: 32px;
+  }
+  .q-body {
+    padding-bottom: 26px;
+  }
+  .rates {
+    margin-top: 26px;
+  }
+  .field {
+    margin-top: 24px;
+  }
+  textarea.field {
+    height: 116px;
+  }
+}
+@media (max-width: 560px) {
+  .deck {
+    --pad: 22px;
+    --top: 28px;
+    --t: clamp(25px, 7vw, 31px);
+  }
+  .q-body {
+    padding-bottom: 22px;
+  }
+  .q .q-title {
+    padding-right: calc(var(--t) * 2.243 + 12px);
+  }
+  .yesno {
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .pick span {
+    height: 54px;
+  }
+  .rates {
+    gap: 8px;
+    margin-top: 26px;
+  }
+  .rate {
+    gap: 11px;
+  }
+  .face {
+    box-shadow:
+      inset 2px 3px 6px rgba(0, 0, 0, 0.46),
+      inset -1px -1px 4px rgba(var(--hair), 0.16),
+      0 1px 0 rgba(var(--hair), 0.26),
+      0 -1px 0 rgba(0, 0, 0, 0.4);
+  }
+  .field {
+    height: 56px;
+    margin-top: 24px;
+    padding: 0 22px;
+  }
+  textarea.field {
+    height: 132px;
+    padding: 15px 22px;
+  }
+  .q-foot {
+    gap: 10px;
+  }
+  .is-rating .q-foot {
+    margin-top: 18px;
+  }
+  .is-rating .q-note {
+    font-size: 14px;
+  }
+  .btn {
+    gap: 10px;
+    height: 52px;
+    padding: 0 20px;
+  }
+  .q-pill {
+    padding: 0 16px 0 22px;
+    font-size: 15px;
+  }
+  .th-body {
+    --top: 40px;
+    padding-bottom: 34px;
+  }
+  .th-sign {
+    font-size: 14px;
+  }
+}
+@media (max-width: 380px) {
+  .th-body {
+    --h: 38px;
+  }
+  .q-back span {
+    display: none;
+  }
+  .q-pill {
+    padding: 0 12px 0 18px;
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
+    animation: none !important;
+  }
+}
