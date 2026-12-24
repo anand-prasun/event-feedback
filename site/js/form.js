@@ -59,7 +59,7 @@ deck.innerHTML =
   </section>`,
   ).join('') +
   `
-  <section class="q is-thanks"><div class="q-body th-body">${LOGO}<h1 tabindex="-1">Thank you.</h1><p class="th-lead">Your feedback has been received.</p><p class="th-sign"><b>WIQcapital</b> – where capital meets intelligence</p></div></section>`;
+  <section class="q is-thanks"><div class="q-body th-body">${LOGO}<h1 tabindex="-1">Thank you.</h1><p class="th-lead">Your feedback has been received.</p><p class="th-sign"><b>WIQcapital</b> – where intelligence meets capital</p></div></section>`;
 const cards = [...deck.querySelectorAll('.q')].map((el, i) => ({
   el,
   q: QUESTIONS[i],
